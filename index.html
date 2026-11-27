@@ -22,7 +22,7 @@
 <script>/* 直接連結（#zone-NN、#tech-NN）：載入時不顯示首頁封面，只留載入提示 */
 if (/^#(zone|tech)-\d+$/.test(location.hash)) document.documentElement.classList.add('direct');</script>
 <title>來自田間的神奇包裹</title>
-<meta name="description" content="開箱農業科技新生活：農糧農環科技成果特展 69 項成果網站">
+<meta name="description" content="開箱農業科技新生活：農糧農環科技成果特展 68 項成果網站">
 <style>
 :root{
   --coral:#e2703a;--ink:#33312e;--cream:#fffef1;--yellow:#f5d475;--stone:#cdb891;--green:#5f8f3a;
@@ -608,7 +608,7 @@ html.direct #loading .ld-box{margin:0!important;padding:0 14px!important;width:a
   <div class="grab" role="separator" aria-label="拖曳調整高度"></div>
   <div class="side-head">
     <div class="tabs" role="tablist">
-      <button class="tab" type="button" role="tab" data-tab="tech" aria-selected="true">技術<i id="nTech">69</i></button>
+      <button class="tab" type="button" role="tab" data-tab="tech" aria-selected="true">技術<i id="nTech">68</i></button>
       <button class="tab" type="button" role="tab" data-tab="unit" aria-selected="false">寄件單位<i id="nUnit">11</i></button>
     </div>
     <button class="btn side-close" id="sideClose" type="button" aria-label="關閉清單">×</button>
@@ -647,7 +647,7 @@ html.direct #loading .ld-box{margin:0!important;padding:0 14px!important;width:a
     <ol>
       <li>看貨車送件、門鈴響，按下託運單上的「簽收」。</li>
       <li>住戶開門收下大紙箱，搬進屋裡放上餐桌；箱子會自己長大、打開，五個小包裹從稻殼裡跳出來。</li>
-      <li>點一個包裹，它會拆開成一張托盤，69 項成果各是一個小模型；點模型看內容，下方按鈕可換區。五個包裹都拆過，就集滿五片拼圖。拖曳旋轉、方向鍵也可轉動，Esc 返回。</li>
+      <li>點一個包裹，它會拆開成一張托盤，68 項成果各是一個小模型；點模型看內容，下方按鈕可換區。五個包裹都拆過，就集滿五片拼圖。拖曳旋轉、方向鍵也可轉動，Esc 返回。</li>
     </ol>
     <button class="btn primary" id="helpClose" type="button">知道了</button>
   </div>
@@ -680,7 +680,7 @@ const DATA = {
   parcel: {
     sender: '臺灣田間・各試驗研究單位',
     receiver: '你的餐桌',
-    total: 69,
+    total: 68,
     stickers: ['活體種苗・小心輕放', '易碎・請輕拿'],
     packs: '5 個小包裹'
   },
@@ -706,7 +706,7 @@ const DATA = {
       { name: '風味與生活', text: '採收後的風味與加工，走進日常。', zone: 4 } ] }
   ],
   /* 64 案資料（由 PDF 簡報 p.61–64 抽出；每案自帶 model 欄位，格式「種類:變體」） */
-  dataFile: 'data/techs_v26_2026-11-18.json',
+  dataFile: 'data/techs_v27_2026-11-27.json',
   questFile: 'data/quest_v6_2026-11-14.json',
   /* 寄件單位：key 為資料檔 unit 欄的開頭；n 為簡報 p.60 載明的案數；
      full 為機關全名；county、lat、lon 為場址所在縣市鄉鎮與座標（OpenStreetMap，見 data/units_geo_2026-10-23.json）；
@@ -722,7 +722,8 @@ const DATA = {
     { key: '桃園區農業改良場', full: '桃園區農業改良場', lat: 24.951, lon: 121.029 },
     { key: '種苗改良繁殖場', full: '種苗改良繁殖場', lat: 24.221, lon: 120.802 },
     { key: '臺中區農業改良場', full: '臺中區農業改良場', lat: 24.004, lon: 120.533 },
-    { key: '花卉創新園區研究發展中心', full: '花卉創新園區研究發展中心' }
+    { key: '花卉創新園區研究發展中心', full: '花卉創新園區研究發展中心' },
+    { key: '農業藥物試驗所', full: '農業藥物試驗所' }
   ],
   /* 拆包與微縮場景：托盤中心（世界座標 z）、展開總長（秒） */
   tray: { z: 2.3, y: .3, tModels: 2.6 },
@@ -732,10 +733,10 @@ const DATA = {
     { id: '01', big: '薯於你的好味道', short: '品種創新', full: '品種改良與生產調適', count: 32,
        color: '#f0a030', sticker: '活體種苗・小心輕放', pattern: 'dots',
       groups: ['我們想吃得更好，也想有更多選擇', '天氣變了，作物也要更能適應', '農業缺工，品種也要配合新種法', '先保存，才有面對未來的選擇'] },
-    { id: '02', big: '豆陣來省力', short: '智慧生產', full: '智慧生產與資源管理', count: 9,
+    { id: '02', big: '豆陣來省力', short: '智慧生產', full: '智慧生產與資源管理', count: 7,
        color: '#7eb12e', sticker: '精密機具・請勿倒置', pattern: 'stripes',
       groups: ['先看清楚，再決定怎麼做', '每一滴水，都用在需要的地方', '把辛苦的工作交給機械', '收成之後，還要又快又乾淨'] },
-    { id: '03', big: '果真健康，好苗先行', short: '健康安心', full: '健康生產與友善環境', count: 13,
+    { id: '03', big: '果真健康，好苗先行', short: '健康安心', full: '健康生產與友善環境', count: 14,
        color: '#f3a9b4', sticker: '活體種苗・小心輕放', pattern: 'bricks',
       groups: ['健康要從第一株苗開始', '看得早，才來得及保護', '保護作物，也要照顧環境', '田健康，作物才能長久健康'] },
     { id: '04', big: '菇掰浪費，資源再生', short: '韌性永續', full: '韌性永續與資源循環', count: 8,
