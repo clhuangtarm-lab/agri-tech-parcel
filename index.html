@@ -706,7 +706,7 @@ const DATA = {
       { name: '風味與生活', text: '採收後的風味與加工，走進日常。', zone: 4 } ] }
   ],
   /* 64 案資料（由 PDF 簡報 p.61–64 抽出；每案自帶 model 欄位，格式「種類:變體」） */
-  dataFile: 'data/techs_v36_2026-11-30.json',
+  dataFile: 'data/techs_v37_2026-11-30.json',
   questFile: 'data/quest_v6_2026-11-14.json',
   /* 寄件單位：key 為資料檔 unit 欄的開頭；n 為簡報 p.60 載明的案數；
      full 為機關全名；county、lat、lon 為場址所在縣市鄉鎮與座標（OpenStreetMap，見 data/units_geo_2026-10-23.json）；
@@ -728,23 +728,23 @@ const DATA = {
   /* 拆包與微縮場景：托盤中心（世界座標 z）、展開總長（秒） */
   tray: { z: 2.3, y: .3, tModels: 2.6 },
   /* 五區：big 為託運單大標，short 為短名，full 為 p.2 全名；
-     groups 為故事段順序（簡報 p.13、19、26、33、40），openerModel 為不在 64 案內的本包主角模型 */
+     網站只分區、不分故事段（故事段只用於實體展，資料存 exhibit 欄位），openerModel 為不在 64 案內的本包主角模型 */
   zones: [
-    { id: '01', big: '薯於你的好味道', short: '品種創新', full: '品種改良與生產調適', count: 29,
+    { id: '01', big: '薯於你的好味道', short: '品種創新', full: '品種改良與生產調適', count: 33,
        color: '#f0a030', sticker: '活體種苗・小心輕放', pattern: 'dots',
-      groups: ['今天這碗飯，用的是哪種米？', '一粒種子，能端出什麼？', '喝一口，猜猜是什麼植物', '一口水果，從哪裡開始？', '更多相關成果'] },
+      groups: [] },
     { id: '02', big: '豆陣來省力', short: '智慧生產', full: '智慧生產與資源管理', count: 15,
        color: '#7eb12e', sticker: '精密機具・請勿倒置', pattern: 'stripes',
-      groups: ['一盤苗，怎麼一株株搬？', '水從盆底來，什麼時候該停？', '田裡三件重活，請誰來做？', '水果採好了，還要洗一洗', '更多相關成果'] },
+      groups: [] },
     { id: '03', big: '果真健康，好苗先行', short: '健康安心', full: '健康生產與友善環境', count: 21,
        color: '#f3a9b4', sticker: '活體種苗・小心輕放', pattern: 'bricks',
-      groups: ['好苗先上場', '田裡出狀況，能早一點知道嗎？', '問題不同，保護方法也不同', '這塊地，適合種什麼？', '更多相關成果'] },
+      groups: [] },
     { id: '04', big: '菇掰浪費，資源再生', short: '韌性永續', full: '韌性永續與資源循環', count: 31,
        color: '#9a6a43', sticker: '循環再利用・請分類', pattern: 'dots',
-      groups: ['天氣變了，怎麼還能穩穩種？', '修下來的枝條，接著去哪裡？', '用過的材料，還能回到田裡嗎？', '喝完的茶和咖啡，還能做什麼？', '更多相關成果'] },
+      groups: [] },
     { id: '05', big: '茶點不一樣', short: '多元應用', full: '農產品品質與多元應用', count: 17,
        color: '#e3b93c', sticker: '易碎・請輕拿', pattern: 'stripes',
-      groups: ['喝出新風味', '熟悉的材料，換一種樣子', '把一點綠意帶回家', '更多相關成果'] }
+      groups: [] }
   ]
 };
 
@@ -795,10 +795,10 @@ function mkPath(pts) {
   return path;
 }
 
-/* 一項技術可跨多區：t.places[{z,g,o}]，第一筆是主要分區（#tech-NN 直接連結開這一區）；viewIn 回傳在該區顯示用的副本 */
-const placeIn = (t, id) => (t.places ? t.places.find((p) => p.z === id) : (t.zone.startsWith(id) ? { z: id, g: t.group, o: t.no } : null));
-const viewIn = (t, z) => { const p = placeIn(t, z.id); return Object.assign({}, t, { zone: `${z.id} ${z.short}`, group: p.g }); };
-const casesIn = (list, z) => list.filter((t) => placeIn(t, z.id)).sort((a, b) => placeIn(a, z.id).o - placeIn(b, z.id).o).map((t) => viewIn(t, z));
+/* 一項技術可跨多區：t.places[{z}]，第一筆是主要分區（#tech-NN 直接連結開這一區）；viewIn 回傳在該區顯示用的副本 */
+const placeIn = (t, id) => (t.places ? t.places.find((p) => p.z === id) : (t.zone.startsWith(id) ? { z: id } : null));
+const viewIn = (t, z) => Object.assign({}, t, { zone: `${z.id} ${z.short}` });
+const casesIn = (list, z) => list.filter((t) => placeIn(t, z.id)).sort((a, b) => a.no - b.no).map((t) => viewIn(t, z));
 /* 寄件單位顯示全名（不含「農業部」）；資料檔裡的 unit 是簡稱 */
 const unitLabel = (k) => String(k || '').replace('農業部', '');
 const noMOA = (t) => String(t || '').replace('農業部', '');
@@ -842,7 +842,7 @@ function renderPlain(techs) {
     <input id="pq" type="search" placeholder="搜尋名稱、單位、作物…" aria-label="搜尋技術" autocomplete="off">
     <nav>${DATA.zones.map((z) => `<a href="#p-${z.id}" style="--c:${z.color}"><b>${z.id}</b>${z.short}</a>`).join('')}</nav></header>
     ${DATA.zones.map((z, zi) => `<section class="pz" id="p-${z.id}" style="--c:${z.color}"><h2><b>${z.id}</b>${z.big}<small>${z.short}</small></h2>
-      ${casesIn(techs, z).map((t) => `<details class="pcase" data-q="${(`${t.name} ${t.unit} ${t.group} ${t.text || ''}`).toLowerCase()}"><summary><b>${t.icon || ''}</b>${t.name}<small>${unitLabel(t.unit)}・${t.group}</small></summary>
+      ${casesIn(techs, z).map((t) => `<details class="pcase" data-q="${(`${t.name} ${t.unit} ${t.text || ''}`).toLowerCase()}"><summary><b>${t.icon || ''}</b>${t.name}<small>${unitLabel(t.unit)}</small></summary>
         <div class="zcard static" style="--c:${z.color}">${bodyHTML(t)}</div></details>`).join('')}</section>`).join('')}`;
   document.body.appendChild(root);
   root.addEventListener('click', (e) => { const b = e.target.closest('[data-yt]'); if (b) ytEmbed(b); });
@@ -1691,12 +1691,10 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
   }
 
   function buildZoneScene(z, zi) {
-    const gnames = z.openerModel ? ['本包主角', ...z.groups] : z.groups.slice();
     const cases = [];
     if (z.openerModel) cases.push({ opener: true, tech: { no: null, name: z.opener, unit: '', group: '本包主角', oneLine: '', page: null, model: z.openerModel } });
     casesIn(techs, z).forEach((t) => cases.push({ opener: false, star: z.openerNo === t.no, tech: t }));
-    cases.forEach((c) => { if (!gnames.includes(c.tech.group)) gnames.push(c.tech.group); });
-    const groups = gnames.map((name) => ({ name, cases: cases.filter((c) => c.tech.group === name) })).filter((g) => g.cases.length);
+    const groups = [{ name: '', cases }].filter((g) => g.cases.length);   // 網站不分故事段，整區排成一塊
 
     // 零件：每案一組 {kind, 矩陣, 顏色}
     const parts = [];
@@ -1750,7 +1748,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
       const CELL = .9, PADX = .4, PADB = .4, PADF = .55, GAP = .35, narrow = aspect < .95, maxW = narrow ? 5.0 : 11.2;
       const pats = groups.map((g) => {
         const n = g.cases.length, big = g.name === '本包主角', cell = big ? 1.5 : CELL;
-        let cols = big ? 1 : Math.min(n, Math.max(1, Math.round(Math.sqrt(n * 1.6)))); if (narrow) cols = Math.min(cols, 3);
+        let cols = big ? 1 : Math.min(n, Math.max(1, Math.round(Math.sqrt(n * 1.6)))); if (narrow) cols = Math.min(cols, 5);
         const rows = Math.ceil(n / cols);
         return { g, cell, cols, rows, w: cols * cell + PADX * 2, h: rows * cell + PADB + PADF };
       });
@@ -1801,12 +1799,12 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
         c.parts.forEach((p) => { p.mesh.setMatrixAt(p.idx, tc2.multiplyMatrices(bm, p.mat)); });
         const hl = (i === selCi ? .3 : 0) + (i === hoverCi ? .2 : 0);
         if (hl !== c.hl) { c.hl = hl; c.parts.forEach((p) => { p.mesh.setColorAt(p.idx, tc.copy(p.color).lerp(CORAL, hl)); p.mesh.instanceColor.needsUpdate = true; }); }
-        const showPin = ot > T_MODELS + i * zs.stagger + .35 && (!isMobile() || viewDist < (zs.shotDist || 40) * .88);   // 手機遠景只留故事段名牌，拉近才顯示編號
+        const showPin = ot > T_MODELS + i * zs.stagger + .35;
         if (c.pin.obj.visible !== showPin) { c.pin.obj.visible = showPin; }
         c.pin.el.classList.toggle('on', showPin); c.pin.el.classList.toggle('sel', i === selCi); c.pin.el.classList.toggle('dim', c.match === false);
       });
       meshes.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
-      groups.forEach((g) => { const s = ts > .9; g.label.obj.visible = s; g.label.el.classList.toggle('on', s); });
+      groups.forEach((g) => { const s = ts > .9; g.label.obj.visible = s && !!g.name; g.label.el.classList.toggle('on', s && !!g.name); });
     };
     const tc2 = new T.Matrix4();
     return zs;
@@ -2265,8 +2263,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     zcard.hidden = false; zcard.style.setProperty('--c', z.color);
     let body;
     if (zs) {
-      body = `<div class="gchips" aria-label="故事段">${zs.groups.map((g, gi) => `<button class="gchip" type="button" data-g="${gi}">${g.name}<i>${g.cases.length}</i></button>`).join('')}</div>
-        <div class="clist">${zs.groups.map((g) => `<h3>${g.name}</h3>${g.cases.map((c) => `<button class="citem" type="button" data-ci="${c.ci}"><b>${c.tech.icon || ''}</b><span>${c.tech.name}</span><small>${unitLabel(c.tech.unit)}</small></button>`).join('')}`).join('')}</div>`;
+      body = `<div class="clist">${zs.cases.map((c) => `<button class="citem" type="button" data-ci="${c.ci}"><b>${c.tech.icon || ''}</b><span>${c.tech.name}</span><small>${unitLabel(c.tech.unit)}</small></button>`).join('')}</div>`;
     } else {
       body = `<p class="note">成果資料沒有讀到（${techsErr ? techsErr.message : '未知原因'}）。請用「啟動預覽.bat」或本機伺服器開啟網頁，直接點兩下 index.html 讀不到 data 資料夾。</p>`;
     }
@@ -2289,11 +2286,11 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
       <button class="btn expand" type="button" data-act="expand" aria-label="放大或縮小視窗" title="放大／縮小">⤢</button>
       <button class="btn close" type="button" aria-label="關閉">×</button>
       <button class="btn back" type="button" data-act="back">← ${z.short}</button>
-      <div class="eyebrow"><span class="swatch" style="background:${z.color}"></span>${t.group}</div>
+      <div class="eyebrow"><span class="swatch" style="background:${z.color}"></span>第 ${z.id} 包</div>
       <h2>${t.name}</h2>
       <dl>
         ${unit ? `<div><dt>寄件單位</dt><dd><button class="ulink" type="button" data-unit="${unit.key}">${unitLabel(t.unit)}</button></dd></div>` : ''}
-        <div><dt>所屬</dt><dd>${z.id} ${z.short}｜${t.group}</dd></div>
+        <div><dt>所屬</dt><dd>${(t.places || []).map((p) => zones.find((x) => x.id === p.z)).sort((a, b) => a.id.localeCompare(b.id)).map((x) => `${x.id} ${x.short}`).join('、')}</dd></div>
       </dl>
       ${bodyHTML(t)}
       ${same.length ? `<div class="rel"><h3>認識其他技術</h3><div class="gchips">${same.map((x) => `<button class="gchip" type="button" data-no="${x.no}" style="--c:${zones[zoneIdxOf(x)].color}">${x.icon || ''} ${x.name.length > 10 ? x.name.slice(0, 10) + '…' : x.name}</button>`).join('')}</div></div>` : ''}
@@ -2381,11 +2378,11 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
   const unitOf = (t) => DATA.units.find((u) => t.unit.startsWith(u.key) || (u.alias || []).some((a) => t.unit.startsWith(a)));
   let sideTab = 'tech', unitView = null, fZone = -1, fUnit = '';
   const qWords = () => qEl.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const qMatch = (t) => { const hay = `${t.name} ${t.unit} ${t.group} ${(t.places || []).map((p) => p.g).join(' ')} ${t.text || ''} ${t.orig || ''} ${t.zone}`.toLowerCase(); return qWords().every((w) => hay.includes(w)); };
+  const qMatch = (t) => { const hay = `${t.name} ${t.unit} ${t.text || ''} ${t.orig || ''} ${t.zone}`.toLowerCase(); return qWords().every((w) => hay.includes(w)); };
   const matchTech = (t) => (fZone < 0 || !!placeIn(t, zones[fZone].id)) && (!fUnit || (unitOf(t) || {}).key === fUnit) && qMatch(t);
   const filterActive = () => fZone >= 0 || !!fUnit || qWords().length > 0;
   const curNo = () => { const zs = zsOf(sel); return selCase >= 0 && zs ? zs.cases[selCase].tech.no : null; };
-  const itemHTML = (t, cur) => `<button class="citem${t.no === cur ? ' cur' : ''}" type="button" data-no="${t.no}" data-zi="${zoneIdxOf(t)}" style="--c:${zones[zoneIdxOf(t)].color}"><b>${t.icon || ''}</b><span>${t.name}</span><small>${unitLabel(t.unit)}・${t.group}</small></button>`;
+  const itemHTML = (t, cur) => `<button class="citem${t.no === cur ? ' cur' : ''}" type="button" data-no="${t.no}" data-zi="${zoneIdxOf(t)}" style="--c:${zones[zoneIdxOf(t)].color}"><b>${t.icon || ''}</b><span>${t.name}</span><small>${unitLabel(t.unit)}</small></button>`;
   const zoneDots = (list) => zones.map((z, zi) => { const n = list.filter((t) => placeIn(t, z.id)).length; return n ? `<i style="--c:${z.color}">${z.id}・${n}</i>` : ''; }).join('');
 
   filtersEl.innerHTML = `<div class="fz"><button class="fchip" type="button" data-z="-1" aria-pressed="true">全部</button>${zones.map((z, i) => `<button class="fchip" type="button" data-z="${i}" style="--c:${z.color}" aria-pressed="false">${z.id} ${z.short}</button>`).join('')}</div>
@@ -2399,7 +2396,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
       const zl = casesIn(techList.filter(matchTech), z); if (!zl.length) return;
       n += zl.length;
       html += `<h3 class="zh" style="--c:${z.color}"><b>${z.id}</b>${z.short}<i>${zl.length}</i></h3>`;
-      z.groups.forEach((g) => { const gl = zl.filter((t) => t.group === g); if (gl.length) html += `<h4>${g}</h4>${gl.map((t) => itemHTML(t, cur)).join('')}`; });
+      html += zl.map((t) => itemHTML(t, cur)).join('');
     });
     return n ? `${html}` : '<p class="empty">找不到符合的技術。<br>試試較短的關鍵字，或把篩選改成「全部」。</p>';
   }
