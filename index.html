@@ -472,6 +472,7 @@ body.lite .zcard,body.lite .side{background:rgba(255,248,244,.97)}
   .brand{left:10px;top:10px;padding:9px 14px 11px;max-width:calc(100vw - 86px)}
   .brand h1{font-size:16px}.brand p{font-size:12px}
   .tools{right:10px;top:10px;flex-direction:column;gap:6px}
+  #btnQuest{order:-1}
   .tool{padding:5px 6px;min-width:52px}
   .ship{right:auto;left:50%;top:auto;bottom:16px;width:min(92vw,360px);transform:translateX(-50%) rotate(1deg)}
   .ship.in{animation:shipin-m .55s cubic-bezier(.2,1.3,.4,1) both}
@@ -725,7 +726,7 @@ const DATA = {
   ],
   /* 64 案資料（由 PDF 簡報 p.61–64 抽出；每案自帶 model 欄位，格式「種類:變體」） */
   dataFile: 'data/techs_v42_2026-12-12.json',
-  questFile: 'data/quest_v8_2026-12-12.json',
+  questFile: 'data/quest_v9_2026-12-12.json',
   statsUrl: 'https://script.google.com/macros/s/AKfycbxXvWIw_cHRJdwgKMp7pJaD2w--jLje27SD8b71NLIFMa7EMA5p8A0hZYU0nk0RMiOj/exec',   // 統計用 Apps Script 網址（/exec），空白就不送
   /* 寄件單位：key 為資料檔 unit 欄的開頭；n 為簡報 p.60 載明的案數；
      full 為機關全名；county、lat、lon 為場址所在縣市鄉鎮與座標（OpenStreetMap，見 data/units_geo_2026-10-23.json）；
@@ -2854,12 +2855,12 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     const z = zones[qs.fixed.theme], used = qUsedToday();
     const redeem = qs.redeemedAt ? `<p class="qredeemed">✓ 本次已兌換　${qs.redeemedAt}</p>`
       : used >= REDEEM_MAX ? `<p class="qredeemed">今天已兌換 ${REDEEM_MAX} 次，歡迎明天再來</p>`
-        : `<button class="btn qstaff" type="button" data-act="redeem">服務台人員按此完成兌換（今日第 ${used + 1}／${REDEEM_MAX} 次）</button>`;
+        : `<button class="btn primary qstaff" type="button" data-act="redeem">服務台人員按此完成兌換（今日第 ${used + 1}／${REDEEM_MAX} 次）</button>`;
     return `<div class="qdone"><p class="qprompt">台灣拼圖完成！</p><div class="qmapbig">${qMapHTML({ id: 'qf', anim: true })}</div>
-      <div class="qsum">第 ${qs.round} 次過關　${qs.doneAt}<br>最感興趣的主題：${z ? z.short : '－'}<br>想讀的書：${qEsc(qs.fixed.book || '－')}</div>
+      <div class="qsum">第 ${qs.round} 次過關　${qs.doneAt}<br>最感興趣的主題：${z ? z.short : '－'}<br>最感興趣的技術：${qEsc(qs.fixed.tech || '－')}<br>想讀的書：${qEsc(qs.fixed.book || '－')}</div>
       <p class="redeem">到展場服務台出示此畫面，兌換好禮<br>每日每人最多兌換 ${REDEEM_MAX} 次</p>
       <p class="qclock">現在時間 ${qNow(true)}</p>${redeem}
-      <div class="qrow"><button class="btn primary" type="button" data-act="again">再挑戰一次（換新題目）</button></div></div>`;
+      <div class="qrow"><button class="btn" type="button" data-act="again">再挑戰一次（換新題目）</button></div></div>`;
   }
   function qRender() {
     const v = qView; let h = '';
@@ -2872,6 +2873,8 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     } else if (v.v === 'fixed') {
       h = `<p class="qfield">${QD.fixed.theme}</p>
         <div class="qthemes">${zones.map((z, i) => `<button class="qopt" type="button" data-act="theme" data-i="${i}" aria-pressed="${qs.fixed.theme === i}" style="--c:${z.color}">${z.short}</button>`).join('')}</div>
+        <p class="qfield">${QD.fixed.tech}</p>
+        <div class="qans"><input id="qTech" class="qbook" type="text" maxlength="40" autocomplete="off" placeholder="技術名稱" aria-label="技術名稱" value="${qEsc(qs.fixed.tech || '')}"></div>
         <p class="qfield">${QD.fixed.book}</p>
         <div class="qans"><input id="qBook" class="qbook" type="text" maxlength="40" autocomplete="off" placeholder="書名" aria-label="書名" value="${qEsc(qs.fixed.book || '')}"><button class="btn primary" type="button" data-act="share">送出</button></div>
         <p class="qmsg" id="qMsg" aria-live="polite"></p>${STATS ? '<p class="qnote">回答以匿名方式記錄，僅供展覽統計。</p>' : ''}`;
@@ -2891,10 +2894,12 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
   }
   function qShare() {
     const book = ($('#qBook').value || '').trim(), msg = $('#qMsg');
+    const tech = ($('#qTech').value || '').trim();
     if (qs.fixed.theme === undefined) { msg.textContent = '先選一個主題'; return; }
+    if (!tech) { msg.textContent = '寫下一項技術'; return; }
     if (!book) { msg.textContent = '寫下一本書名'; return; }
-    qs.fixed.book = book; qs.fixedDone = true; qs.doneAt = qNow(); qSave();
-    qLog('done', { theme: zones[qs.fixed.theme].short, book });
+    qs.fixed.tech = tech; qs.fixed.book = book; qs.fixedDone = true; qs.doneAt = qNow(); qSave();
+    qLog('done', { theme: zones[qs.fixed.theme].short, tech, book });
     qBurst(); qView = { v: 'home' }; qRender();
   }
   function qRedeem() {
@@ -2902,6 +2907,13 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     LS.set('parcel-redeem', JSON.stringify({ d: qToday(), n: qUsedToday() + 1 }));
     qs.redeemedAt = qNow(); qSave(); qLog('redeem', { theme: zones[qs.fixed.theme] ? zones[qs.fixed.theme].short : '' });
     qRender();
+  }
+  function qAgain(b) {
+    if (!qs.redeemedAt && qUsedToday() < REDEEM_MAX) {
+      if (!b.dataset.armed) { b.dataset.armed = String(Date.now()); b.textContent = '還沒兌換，確定要重來？'; return; }
+      if (Date.now() - +b.dataset.armed < 500) return;
+    }
+    qNewRound();
   }
   qBody.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !b.dataset.act) return;
@@ -2912,14 +2924,14 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     else if (a === 'theme') { qs.fixed.theme = +b.dataset.i; qSave(); qBody.querySelectorAll('[data-act="theme"]').forEach((el) => el.setAttribute('aria-pressed', String(el === b))); }
     else if (a === 'share') qShare();
     else if (a === 'redeem') qRedeem();
-    else if (a === 'again') qNewRound();
+    else if (a === 'again') qAgain(b);
     else if (a === 'pick') {
       const pz = qPuz(qView.id), k = +b.dataset.k;
       if (!qs.started) { qs.started = true; qSave(); qLog('start'); }
       if (k === 0) qSolve(pz); else { qs.hints[pz.id] = [...(qs.hints[pz.id] || []), k]; qSave(); qRender(); }
     } else if (a === 'tech') { if (phase !== 'done') { toast('先拆開包裹，才找得到卡片'); return; } closeQuest(); openTech(+b.dataset.no); }
   });
-  qBody.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'qBook') { e.preventDefault(); qShare(); } });
+  qBody.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && (e.target.id === 'qBook' || e.target.id === 'qTech')) { e.preventDefault(); qShare(); } });
   qBackBtn.addEventListener('click', () => { qView = { v: 'home' }; qRender(); });
   setInterval(() => { const c = qBody.querySelector('.qclock'); if (c && !questEl.hidden) c.textContent = `現在時間 ${qNow(true)}`; }, 1000);
   async function openQuest() {
@@ -3025,6 +3037,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
   let last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
+    if (!$('#quest').hidden && !needRender) { last = now; return; }
     const rawMs = now - last;
     const dt = Math.min(rawMs / 1000, .08); last = now;
     let busy = now < activeUntil;
