@@ -424,6 +424,24 @@ body{
 .qexp{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:#fff3d6;border:2.5px solid #fde29a;font-size:14.5px;font-weight:700;line-height:1.7}
 .qrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .qrow .btn{flex:1;min-width:120px}
+.qopts{display:grid;gap:8px}
+.qopt{width:100%;padding:12px 16px;border:2.5px solid var(--ink);border-radius:16px;background:#fffdf9;box-shadow:0 3px 0 var(--ink);font:700 16px "Huninn","Noto Sans TC",sans-serif;color:inherit;text-align:left;line-height:1.5;cursor:pointer}
+.qopt.no{opacity:.45;box-shadow:none;text-decoration:line-through;cursor:default;animation:qshake .35s}
+.qfield{margin:14px 0 6px;font-weight:700;line-height:1.6}
+.qthemes{display:flex;flex-wrap:wrap;gap:8px}
+.qthemes .qopt{width:auto;border-color:var(--c);box-shadow:0 3px 0 var(--c)}
+.qthemes .qopt[aria-pressed="true"]{background:var(--c)}
+.qans input.qbook{letter-spacing:0;font-size:17px}
+.qsum{margin:12px 0;padding:12px 14px;border-radius:16px;background:#fffdf9;border:2.5px solid var(--stone);line-height:1.8;font-weight:700;overflow-wrap:anywhere}
+.qdone .redeem{margin:0}
+.qdone .qmapbig{width:150px;margin:0 auto}
+.qclock{margin:8px 0;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.qstaff{width:100%}
+.qredeemed{margin:0;text-align:center;font-weight:800;color:var(--coral)}
+.qnote{margin:4px 0 0;font-size:12px;color:#6b5d55}
+#btnQuest.pulse{animation:qpulse 1.4s ease-in-out infinite;background:#fff3d6}
+@keyframes qpulse{50%{transform:scale(1.1);box-shadow:0 0 0 6px rgba(230,110,60,.25)}}
+#hint:not(.off){pointer-events:auto;cursor:pointer}
 .qbig{margin:12px 0;text-align:center;font:700 38px "Huninn","Noto Sans TC",sans-serif;letter-spacing:.3em}
 .confetti{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-30px;font-style:normal;font-size:26px;animation:cfall 2.6s linear forwards}
@@ -599,8 +617,8 @@ html.direct #loading .ld-box{margin:0!important;padding:0 14px!important;width:a
     <div class="stampbig" aria-hidden="true">簽收完成</div>
     <h2 id="finaleTitle">五個包裹都拆完了</h2>
     <p class="exit" id="finaleExit"></p>
-    <p class="redeem">到展場服務台出示此畫面，兌換好禮</p>
-    <div class="finale-actions"><button class="btn primary" id="finaleTrack" type="button">看包裹從哪裡來</button><button class="btn" id="finaleClose" type="button">再逛逛</button></div>
+    <p class="redeem">玩「闖關」答對五題，集滿台灣拼圖，兌換好禮</p>
+    <div class="finale-actions"><button class="btn primary" id="finaleQuest" type="button">開始闖關</button><button class="btn" id="finaleClose" type="button">再逛逛</button></div>
   </div>
 </div>
 
@@ -617,7 +635,7 @@ html.direct #loading .ld-box{margin:0!important;padding:0 14px!important;width:a
   <div class="filters" id="filters"></div>
   <div class="side-body" id="sideBody"></div>
 </aside>
-<div class="hint off" id="hint">集滿五片拼圖　兌換好禮</div>
+<div class="hint off" id="hint">玩闖關、集台灣拼圖，兌換好禮 ▶</div>
 <div class="chips" id="chips" hidden aria-label="五個小包裹"></div>
 
 <div class="help" id="quest" hidden role="dialog" aria-modal="true" aria-labelledby="questTitle">
@@ -647,7 +665,7 @@ html.direct #loading .ld-box{margin:0!important;padding:0 14px!important;width:a
     <ol>
       <li>看貨車送件、門鈴響，按下託運單上的「簽收」。</li>
       <li>住戶開門收下大紙箱，搬進屋裡放上餐桌；箱子會自己長大、打開，五個小包裹從稻殼裡跳出來。</li>
-      <li>點一個包裹，它會拆開成一張托盤，68 項成果各是一個小模型；點模型看內容，下方按鈕可換區。五個包裹都拆過，就集滿五片拼圖。拖曳旋轉、方向鍵也可轉動，Esc 返回。</li>
+      <li>點一個包裹，它會拆開成一張托盤，68 項成果各是一個小模型；點模型看內容，下方按鈕可換區。按「闖關」每關答對一題，集滿台灣拼圖可兌換好禮。拖曳旋轉、方向鍵也可轉動，Esc 返回。</li>
     </ol>
     <button class="btn primary" id="helpClose" type="button">知道了</button>
   </div>
@@ -707,7 +725,8 @@ const DATA = {
   ],
   /* 64 案資料（由 PDF 簡報 p.61–64 抽出；每案自帶 model 欄位，格式「種類:變體」） */
   dataFile: 'data/techs_v42_2026-12-12.json',
-  questFile: 'data/quest_v6_2026-11-14.json',
+  questFile: 'data/quest_v8_2026-12-12.json',
+  statsUrl: 'https://script.google.com/macros/s/AKfycbxXvWIw_cHRJdwgKMp7pJaD2w--jLje27SD8b71NLIFMa7EMA5p8A0hZYU0nk0RMiOj/exec',   // 統計用 Apps Script 網址（/exec），空白就不送
   /* 寄件單位：key 為資料檔 unit 欄的開頭；n 為簡報 p.60 載明的案數；
      full 為機關全名；county、lat、lon 為場址所在縣市鄉鎮與座標（OpenStreetMap，見 data/units_geo_2026-10-23.json）；
      花創中心的場址尚未確認，不顯示位置 */
@@ -739,7 +758,7 @@ const DATA = {
     { id: '03', big: '果真健康，好苗先行', short: '健康安心', full: '健康生產與友善環境', count: 21,
        color: '#f3a9b4', sticker: '活體種苗・小心輕放', pattern: 'bricks',
       groups: [] },
-    { id: '04', big: '菇掰浪費，資源再生', short: '韌性永續', full: '韌性永續與資源循環', count: 31,
+    { id: '04', big: '農業有備，田長地久', short: '韌性永續', full: '韌性永續與資源循環', count: 31,
        color: '#9a6a43', sticker: '循環再利用・請分類', pattern: 'dots',
       groups: [] },
     { id: '05', big: '茶點不一樣', short: '多元應用', full: '農產品品質與多元應用', count: 17,
@@ -2516,10 +2535,11 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
 
   /* ---------- 進度、結尾、包裹追蹤 ---------- */
   const visited = new Set(); let finaleShown = false;
-  const qs = (() => { try { return JSON.parse(LS.get('parcel-quest') || '') || {}; } catch (e) { return {}; } })();
+  const qs = (() => { try { return JSON.parse(LS.get('parcel-quest8') || '') || {}; } catch (e) { return {}; } })();
   qs.solved = qs.solved || {}; qs.hints = qs.hints || {}; qs.stages = qs.stages || {};
-  const qSave = () => LS.set('parcel-quest', JSON.stringify(qs));
-  const gotSet = () => { const g = new Set(visited); Object.keys(qs.stages).forEach((k) => g.add(+k)); return g; };
+  qs.draw = qs.draw || []; qs.order = qs.order || {}; qs.used = qs.used || []; qs.fixed = qs.fixed || {}; qs.round = qs.round || 1; qs.doneAt = qs.doneAt || '';
+  const qSave = () => LS.set('parcel-quest8', JSON.stringify(qs));
+  const gotSet = () => new Set(Object.keys(qs.stages).map(Number));
   const trackEl = $('#track'), trackBody = $('#trackBody'), finaleEl = $('#finale'), btnTrack = $('#btnTrack');
   let trackTab = 'map', trackUnit = null;
   function markDone() {
@@ -2531,14 +2551,13 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
   }
   function showFinale() {
     if (phase !== 'done') return;
-    $('#pieces').innerHTML = techMapSVG(new Set(REG.map((r, i) => i)), { id: 'fin', anim: true });
-    $('#finaleTitle').textContent = '拼圖完成：台灣農業技術地圖';
+    $('#pieces').innerHTML = techMapSVG(gotSet(), { id: 'fin', anim: true });
+    $('#finaleTitle').textContent = '五個包裹都拆完了';
     $('#finaleExit').textContent = DATA.exitLine;
-    finaleEl.hidden = false; $('#finaleTrack').focus();
+    finaleEl.hidden = false; $('#finaleQuest').focus();
   }
   const closeFinale = () => { finaleEl.hidden = true; };
   $('#finaleClose').addEventListener('click', closeFinale);
-  $('#finaleTrack').addEventListener('click', () => { closeFinale(); openTrack('map'); });
   finaleEl.addEventListener('click', (e) => { if (e.target === finaleEl) closeFinale(); });
 
   /* 台灣輪廓（經緯度，簡化示意）與投影 */
@@ -2602,17 +2621,22 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     const poly = (r) => r.map(([lo, la]) => proj(lo, la).join(',')).join(' ');
     const clips = REG.map((r, i) => `<clipPath id="${id}c${i}"><polygon points="${poly(r)}"/></clipPath>`).join('') + `<clipPath id="${id}i"><path d="${path}"/></clipPath>`;
     const bands = REG.map((r, i) => got.has(i)
-      ? `<path class="tbp" d="${path}" clip-path="url(#${id}c${i})" fill="${zones[i].color}" style="animation-delay:${o.anim ? i * .3 : 0}s"/>`
+      ? `<path class="tbp" d="${path}" clip-path="url(#${id}c${i})" fill="${(MAP_SETS[mapSet] || [])[i] || zones[i].color}" style="animation-delay:${o.anim ? i * .3 : 0}s"/>`
       : `<path d="${path}" clip-path="url(#${id}c${i})" fill="#eadfd3"/>`).join('');
     const seams = `<g clip-path="url(#${id}i)">${REG.map((r) => `<polygon points="${poly(r)}" fill="none" stroke="#fff8f4" stroke-width="3"/>`).join('')}</g>`;
     const icons = iconLayout().filter((c) => got.has(c.ri)).map((c) => { const m = /src="([^"]+)"/.exec(c.e || ''); return m ? `<image href="${m[1]}" width="${c.fs}" height="${c.fs}" x="${(c.x - c.fs / 2).toFixed(1)}" y="${(c.y - c.fs * .86).toFixed(1)}"/>` : `<text class="tbi" style="font-size:${c.fs}px" x="${c.x}" y="${c.y}">${c.e}</text>`; }).join('');
-    /* 地圖下方依關卡順序排出暗號：拿到的片顯示該關的字，沒拿到的顯示「○」，集滿即為「台灣農業讚」 */
-    const word = (typeof QD !== 'undefined' && QD) ? QD.stages.map((s) => s.reward) : QWORD;
     const full = got.size === REG.length;
-    const banner = `<text class="tbl ch tbw${full ? '' : ' part'}" x="140" y="518">${word.map((c, i) => got.has(i) ? c : '○').join('')}</text>`;
-    return `<svg class="tmap" viewBox="0 0 280 540" role="img" aria-label="台灣農業技術地圖，已拿到 ${got.size} / ${REG.length} 片拼圖${full ? '，拼出「' + word.join('') + '」' : ''}"><defs>${clips}</defs>${bands}${seams}${icons}${banner}</svg>`;
+    return `<svg class="tmap" viewBox="0 0 280 500" role="img" aria-label="台灣農業技術地圖，已拿到 ${got.size} / ${REG.length} 片拼圖${full ? '，拼圖完成' : ''}"><defs>${clips}</defs>${bands}${seams}${icons}</svg>`;
   }
-  const QWORD = ['台', '灣', '農', '業', '讚'];
+  /* 地圖配色（北、中、南、東、中間）；?mapc=now|a|b|c 比較用 */
+  const MAP_SETS = { a: ['#cfe8a9', '#a5d68c', '#7fc7a0', '#bfe3c8', '#e9e59a'], b: ['#ffe7a3', '#ffd37a', '#f5bb72', '#ffefc4', '#eccb8a'], c: ['#bfe6e0', '#9bd3d6', '#a9d1f0', '#d3ecf7', '#cfe9d6'] };
+  let mapSet = new URLSearchParams(location.search).get('mapc') || 'a';
+  function showPalettes() {
+    const all = new Set(REG.map((r, i) => i)), keep = mapSet, box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff8f0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;overflow:auto';
+    box.innerHTML = [['now', '目前'], ['a', 'A 田野綠'], ['b', 'B 稻穗金'], ['c', 'C 海島藍']].map(([k, label]) => { mapSet = k; return `<figure style="margin:0;width:min(23vw,200px);min-width:150px;text-align:center;font-weight:800">${techMapSVG(all, { id: 'pal' + k })}<figcaption>${label}</figcaption></figure>`; }).join('');
+    mapSet = keep; box.addEventListener('click', () => box.remove()); document.body.appendChild(box);
+  }
   function chainHTML() {
     const chip = (n) => { const t = techByNo.get(n); return t ? `<button class="gchip" type="button" data-no="${n}" style="--c:${zones[zoneIdxOf(t)].color}">${t.icon || ''} ${t.name.length > 9 ? t.name.slice(0, 9) + '…' : t.name}</button>` : ''; };
     return DATA.chains.map((c) => `<section class="chain"><h3>${c.title}</h3><div class="stages">${c.stages.map((st, i) => `${i ? '<div class="arrow" aria-hidden="true"></div>' : ''}<div class="stage"><h4>${st.name}</h4><p>${st.text}</p>${st.techNos ? `<div class="gchips">${st.techNos.map(chip).join('')}</div>` : ''}${st.zone !== undefined ? `<div class="gchips"><button class="gchip" type="button" data-zone="${st.zone}" style="--c:${zones[st.zone].color}">${zones[st.zone].id} ${zones[st.zone].short}</button></div>` : ''}</div>`).join('')}</div></section>`).join('')
@@ -2735,6 +2759,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
       const lp = new URLSearchParams(location.search);   // 除錯：?list=tech|unit&q=關鍵字&unit=農試所
       if (lp.has('track')) openTrack(lp.get('track') === 'chain' ? 'chain' : 'map');
       if (lp.has('finale')) showFinale();
+      if (lp.has('palettes')) showPalettes();
       if (lp.has('list')) { qEl.value = lp.get('q') || ''; openSide(lp.get('list') === 'unit' ? 'unit' : 'tech', lp.get('unit')); }
     }
     if (!LS.get('parcel-help-seen') && !location.hash && !isAuto) { $('#help').hidden = false; LS.set('parcel-help-seen', '1'); }
@@ -2780,90 +2805,139 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
 
   $('#btnSkip').addEventListener('click', () => { if (phase === 'A' || phase === 'wait' || phase === 'B') enterDone(); });
   $('#btnReplay').addEventListener('click', () => { ensureAudio(); startIntro(); });
-  /* ---------- 闖關：題庫在 data/quest_v1_*.json（web 題找網站卡片，board 題找展場展板） ---------- */
-  const questEl = $('#quest'), qBody = $('#qBody'), qBackBtn = $('#qBack');
+  /* ---------- 闖關：每關一題（題庫抽題），五關加分享題完成後兌換 ---------- */
+  const questEl = $('#quest'), qBody = $('#qBody'), qBackBtn = $('#qBack'), btnQuest = $('#btnQuest');
   let QD = null, qView = { v: 'home' };
-  const qNorm = (v) => String(v).normalize('NFKC').replace(/[\s％%]/g, '').toLowerCase();
-  const qOK = (pz, v) => pz.answers.some((a) => qNorm(a) === qNorm(v));
+  const REDEEM_MAX = 2;
+  const STATS = DATA.statsUrl || (location.hostname === 'localhost' ? new URLSearchParams(location.search).get('stats') : '');
+  const qDevice = () => { let d = LS.get('parcel-device'); if (!d) { d = Math.random().toString(36).slice(2, 10); LS.set('parcel-device', d); } return d; };
+  /* 匿名統計：參與闖關、過關、兌換各記一筆；沒有設定 statsUrl 就不送 */
+  function qLog(event, extra) {
+    if (!STATS) return;
+    fetch(STATS, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ event, device: qDevice(), round: qs.round, ...extra }) }).catch(() => {});
+  }
+  const qToday = () => new Date().toLocaleDateString('sv-SE');
+  const qUsedToday = () => { try { const r = JSON.parse(LS.get('parcel-redeem') || ''); return r && r.d === qToday() ? r.n : 0; } catch (e) { return 0; } };
+  const qNow = (sec) => new Date().toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', ...(sec ? { second: '2-digit' } : {}), hour12: false });
   const qStageDone = (st) => st.puzzles.every((p) => qs.solved[p.id]);
   const qAllDone = () => QD.stages.every(qStageDone);
-  const qPuz = (id) => id === 'final' ? { ...QD.final, id: 'final', type: 'web', related: [], answers: [qFinalAns()], len: QD.stages.length } : QD.stages.flatMap((st) => st.puzzles).find((p) => p.id === id);
+  const qPuz = (id) => QD.stages.flatMap((st) => st.puzzles).find((p) => p.id === id);
+  const qEsc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const qMix = (a) => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+  /* 每區抽 perRound 題：先抽沒出過的，抽完再重來 */
+  function qDeal() {
+    QD.stages.forEach((st, i) => {
+      let ids = (qs.draw[i] || []).filter((id) => st.pool.some((p) => p.id === id));
+      if (ids.length !== QD.perRound) {
+        const all = st.pool.map((p) => p.id);
+        let fresh = qMix(all.filter((id) => !qs.used.includes(id)));
+        if (fresh.length < QD.perRound) { qs.used = qs.used.filter((id) => !all.includes(id)); fresh = fresh.concat(qMix(all.filter((id) => !fresh.includes(id)))); }
+        ids = fresh.slice(0, QD.perRound); qs.draw[i] = ids; qs.used.push(...ids);
+      }
+      st.puzzles = ids.map((id) => st.pool.find((p) => p.id === id));
+      st.puzzles.forEach((p) => { if (!qs.order[p.id]) qs.order[p.id] = qMix(p.options.map((o, k) => k)); });
+    });
+    qSave();
+  }
+  function qNewRound() {
+    Object.assign(qs, { solved: {}, hints: {}, stages: {}, draw: [], order: {}, fixedDone: false, doneAt: '', redeemedAt: '', started: false, round: qs.round + 1 });
+    qDeal(); markDone(); qView = { v: 'home' }; qRender();
+  }
   function qBurst() {
     if (reduceMQ.matches) return;
     const cf = document.createElement('div'); cf.className = 'confetti'; cf.setAttribute('aria-hidden', 'true');
     cf.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${Math.random() * 96}%;animation-delay:${(Math.random() * 1.2).toFixed(2)}s">${['🎉', '⭐', '💖', '🌸', '🍓', '🌟'][i % 6]}</i>`).join('');
     document.body.appendChild(cf); setTimeout(() => cf.remove(), 4200);
   }
-  const qMapHTML = (o) => techMapSVG(o && o.all ? new Set(REG.map((r, i) => i)) : gotSet(), o);
-  const qFinalAns = () => QD.stages.map((st) => st.reward).join('');
+  const qMapHTML = (o) => techMapSVG(gotSet(), o);
+  function qDoneHTML() {
+    const z = zones[qs.fixed.theme], used = qUsedToday();
+    const redeem = qs.redeemedAt ? `<p class="qredeemed">✓ 本次已兌換　${qs.redeemedAt}</p>`
+      : used >= REDEEM_MAX ? `<p class="qredeemed">今天已兌換 ${REDEEM_MAX} 次，歡迎明天再來</p>`
+        : `<button class="btn qstaff" type="button" data-act="redeem">服務台人員按此完成兌換（今日第 ${used + 1}／${REDEEM_MAX} 次）</button>`;
+    return `<div class="qdone"><p class="qprompt">台灣拼圖完成！</p><div class="qmapbig">${qMapHTML({ id: 'qf', anim: true })}</div>
+      <div class="qsum">第 ${qs.round} 次過關　${qs.doneAt}<br>最感興趣的主題：${z ? z.short : '－'}<br>想讀的書：${qEsc(qs.fixed.book || '－')}</div>
+      <p class="redeem">到展場服務台出示此畫面，兌換好禮<br>每日每人最多兌換 ${REDEEM_MAX} 次</p>
+      <p class="qclock">現在時間 ${qNow(true)}</p>${redeem}
+      <div class="qrow"><button class="btn primary" type="button" data-act="again">再挑戰一次（換新題目）</button></div></div>`;
+  }
   function qRender() {
     const v = qView; let h = '';
     qBackBtn.hidden = v.v === 'home';
-    if (v.v === 'home') {
-      const n = QD.stages.filter(qStageDone).length, fin = qs.solved.final;
-      h = `<div class="qgrid"><div class="qmap">${qMapHTML({ id: 'q' })}</div><div><div class="kline"><span class="kemo" aria-hidden="true">${QD.guide.emoji}</span><p>${QD.intro}</p></div><div class="qstages">${QD.stages.map((st, i) => { const z = zones[st.zone], d = st.puzzles.filter((p) => qs.solved[p.id]).length;
-          return `<button class="qstage ${qStageDone(st) ? 'done' : ''}" type="button" data-act="stage" data-i="${i}" style="--c:${z.color}"><b>${z.id}</b><span>${st.title}</span><i>${qStageDone(st) ? st.reward : '●'.repeat(d) + '○'.repeat(st.puzzles.length - d)}</i></button>`; }).join('')}
-          <button class="qstage final ${qAllDone() ? '' : 'lock'} ${fin ? 'done' : ''}" type="button" data-act="final" ${qAllDone() ? '' : 'aria-disabled="true"'}><b>★</b><span>${QD.final.title}</span><i>${fin ? '✓' : qAllDone() ? '▶' : '🔒'}</i></button></div>
-        ${fin ? `<div class="qrow"><button class="btn" type="button" data-act="reset">重玩一次</button></div>` : ''}</div></div>`;
-    } else if (v.v === 'stage') {
-      const st = QD.stages[v.i], z = zones[st.zone];
-      h = `<p class="qprompt">${st.title}</p>
-        <div class="qstages">${st.puzzles.map((p, i) => `<button class="qstage ${qs.solved[p.id] ? 'done' : ''}" type="button" data-act="puz" data-id="${p.id}" style="--c:${z.color}"><b>${i + 1}</b><span>${p.type === 'board' ? '📍 展板題' : '🌐 網站題'}</span><i>${qs.solved[p.id] ? '✓' : '▶'}</i></button>`).join('')}</div>`;
+    if (v.v === 'home' && qs.doneAt) h = qDoneHTML();
+    else if (v.v === 'home') {
+      h = `<div class="qgrid"><div class="qmap">${qMapHTML({ id: 'q' })}</div><div><div class="kline"><span class="kemo" aria-hidden="true">${QD.guide.emoji}</span><p>${QD.intro}</p></div><div class="qstages">${QD.stages.map((st, i) => { const z = zones[st.zone];
+          return `<button class="qstage ${qStageDone(st) ? 'done' : ''}" type="button" data-act="stage" data-i="${i}" style="--c:${z.color}"><b>${z.id}</b><span>${st.title}</span><i>${qStageDone(st) ? '✓' : '▶'}</i></button>`; }).join('')}
+          <button class="qstage final ${qAllDone() ? '' : 'lock'}" type="button" data-act="fixed" ${qAllDone() ? '' : 'aria-disabled="true"'}><b>✎</b><span>${QD.fixed.title}</span><i>${qAllDone() ? '▶' : '🔒'}</i></button></div></div></div>`;
+    } else if (v.v === 'fixed') {
+      h = `<p class="qfield">${QD.fixed.theme}</p>
+        <div class="qthemes">${zones.map((z, i) => `<button class="qopt" type="button" data-act="theme" data-i="${i}" aria-pressed="${qs.fixed.theme === i}" style="--c:${z.color}">${z.short}</button>`).join('')}</div>
+        <p class="qfield">${QD.fixed.book}</p>
+        <div class="qans"><input id="qBook" class="qbook" type="text" maxlength="40" autocomplete="off" placeholder="書名" aria-label="書名" value="${qEsc(qs.fixed.book || '')}"><button class="btn primary" type="button" data-act="share">送出</button></div>
+        <p class="qmsg" id="qMsg" aria-live="polite"></p>${STATS ? '<p class="qnote">回答以匿名方式記錄，僅供展覽統計。</p>' : ''}`;
     } else {
-      const pz = qPuz(v.id), solved = !!qs.solved[pz.id], isF = pz.id === 'final';
-      const scr = isF ? `<div class="qbig" aria-label="打亂的字">${QD.final.scramble.map((i) => QD.stages[i].reward).join(' ')}</div>` : '';
-      h = `${isF ? '' : `<span class="qtag">${pz.type === 'board' ? '📍 展板題' : '🌐 網站題'}</span>`}
-        <p class="qprompt">${pz.prompt}</p>${scr}
-        ${solved ? `<div class="qexp">答對了！答案是「${pz.answers[0]}」。${pz.explain || ''}${isF ? `<br>${QD.final.ending}` : ''}</div>${isF ? `<div class="qmapbig">${qMapHTML({ id: 'qf', all: true, anim: true })}</div><p class="redeem">到展場服務台出示此畫面，兌換好禮</p>` : ''}`
-          : `<div class="qans"><input id="qIn" type="text" maxlength="12" autocomplete="off" placeholder="${pz.len} 個字或數字" aria-label="答案"><button class="btn primary" type="button" data-act="check">送出</button></div><p class="qmsg" id="qMsg" aria-live="polite"></p>`}
-        <div class="qrow">${!solved && (qs.hints[pz.id] || 0) > 0 ? '<button class="btn" type="button" data-act="reveal">看答案</button>' : ''}
-          ${(pz.related || []).map((no) => `<button class="btn" type="button" data-act="tech" data-no="${no}">到卡片找答案</button>`).join('')}
-          ${solved && isF ? '<button class="btn" type="button" data-act="home">回闖關首頁</button>' : ''}</div>`;
+      const pz = qPuz(v.id), solved = !!qs.solved[pz.id], wrong = qs.hints[pz.id] || [];
+      h = `<span class="qtag">📍 展場找答案</span><p class="qprompt">${pz.prompt}</p>
+        ${solved ? `<div class="qexp">答對了！答案是「${pz.answers[0]}」。${pz.explain || ''}</div>`
+          : `<div class="qopts">${qs.order[pz.id].map((k) => `<button class="qopt ${wrong.includes(k) ? 'no' : ''}" type="button" data-act="pick" data-k="${k}" ${wrong.includes(k) ? 'disabled' : ''}>${pz.options[k]}</button>`).join('')}</div><p class="qmsg" aria-live="polite">${wrong.length ? '再找找看' : ''}</p>`}
+        <div class="qrow">${(pz.related || []).map((no) => `<button class="btn" type="button" data-act="tech" data-no="${no}">到卡片找答案</button>`).join('')}
+          ${solved ? '<button class="btn primary" type="button" data-act="next">下一步</button>' : ''}</div>`;
     }
     qBody.innerHTML = h;
-    qBody.querySelector('#qIn') && setTimeout(() => qBody.querySelector('#qIn') && qBody.querySelector('#qIn').focus({ preventScroll: true }), 50);
   }
   function qSolve(pz) {
-    qs.solved[pz.id] = true; qSave();
-    const st = QD.stages.find((x) => x.puzzles.includes(pz));
-    if (pz.id === 'final') { qBurst(); qView = { v: 'puz', id: 'final' }; }
-    else if (st && qStageDone(st)) { qs.stages[QD.stages.indexOf(st)] = true; qSave(); markDone(); qBurst(); toast(`拿到一片拼圖：「${st.reward}」`); qView = { v: 'home' }; }
-    else { qView = { v: 'stage', i: QD.stages.indexOf(st) }; toast('答對了！'); }
+    const i = QD.stages.findIndex((st) => st.puzzles.includes(pz));
+    qs.solved[pz.id] = true; qs.stages[i] = true; qSave(); markDone(); qBurst(); toast('拿到一片拼圖！'); qRender();
+  }
+  function qShare() {
+    const book = ($('#qBook').value || '').trim(), msg = $('#qMsg');
+    if (qs.fixed.theme === undefined) { msg.textContent = '先選一個主題'; return; }
+    if (!book) { msg.textContent = '寫下一本書名'; return; }
+    qs.fixed.book = book; qs.fixedDone = true; qs.doneAt = qNow(); qSave();
+    qLog('done', { theme: zones[qs.fixed.theme].short, book });
+    qBurst(); qView = { v: 'home' }; qRender();
+  }
+  function qRedeem(b) {
+    if (!b.dataset.armed) { b.dataset.armed = String(Date.now()); b.textContent = '再按一次，確認完成兌換'; return; }
+    if (Date.now() - +b.dataset.armed < 500 || qs.redeemedAt || qUsedToday() >= REDEEM_MAX) return;
+    LS.set('parcel-redeem', JSON.stringify({ d: qToday(), n: qUsedToday() + 1 }));
+    qs.redeemedAt = qNow(); qSave(); qLog('redeem', { theme: zones[qs.fixed.theme] ? zones[qs.fixed.theme].short : '' });
     qRender();
   }
   qBody.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !b.dataset.act) return;
     const a = b.dataset.act;
-    if (a === 'stage') { qView = { v: 'stage', i: +b.dataset.i }; qRender(); }
-    else if (a === 'puz') { qView = { v: 'puz', id: b.dataset.id }; qRender(); }
-    else if (a === 'final') { if (!qAllDone()) { toast('先解開五個關卡'); return; } qView = { v: 'puz', id: 'final' }; qRender(); }
-    else if (a === 'home') { qView = { v: 'home' }; qRender(); }
-    else if (a === 'reveal') { qSolve(qPuz(qView.id)); }
-    else if (a === 'tech') { if (phase !== 'done') { toast('先拆開包裹，才找得到卡片'); return; } closeQuest(); openTech(+b.dataset.no); }
-    else if (a === 'reset') { if (confirm('要清除闖關紀錄，重新開始嗎？')) { qs.solved = {}; qs.hints = {}; qs.stages = {}; qSave(); markDone(); qView = { v: 'home' }; qRender(); } }
-    else if (a === 'check') qCheck();
+    if (a === 'stage') { qView = { v: 'puz', id: QD.stages[+b.dataset.i].puzzles[0].id }; qRender(); }
+    else if (a === 'next') { qView = { v: qAllDone() ? 'fixed' : 'home' }; qRender(); }
+    else if (a === 'fixed') { if (!qAllDone()) { toast('先解開五個關卡'); return; } qView = { v: 'fixed' }; qRender(); }
+    else if (a === 'theme') { qs.fixed.theme = +b.dataset.i; qSave(); qBody.querySelectorAll('[data-act="theme"]').forEach((el) => el.setAttribute('aria-pressed', String(el === b))); }
+    else if (a === 'share') qShare();
+    else if (a === 'redeem') qRedeem(b);
+    else if (a === 'again') qNewRound();
+    else if (a === 'pick') {
+      const pz = qPuz(qView.id), k = +b.dataset.k;
+      if (!qs.started) { qs.started = true; qSave(); qLog('start'); }
+      if (k === 0) qSolve(pz); else { qs.hints[pz.id] = [...(qs.hints[pz.id] || []), k]; qSave(); qRender(); }
+    } else if (a === 'tech') { if (phase !== 'done') { toast('先拆開包裹，才找得到卡片'); return; } closeQuest(); openTech(+b.dataset.no); }
   });
-  function qCheck() {
-    const pz = qPuz(qView.id), inp = $('#qIn'), msg = $('#qMsg'); if (!inp || !inp.value.trim()) { if (msg) msg.textContent = '先輸入答案'; return; }
-    if (qOK(pz, inp.value)) qSolve(pz);
-    else {
-      const first = !(qs.hints[pz.id] || 0); qs.hints[pz.id] = (qs.hints[pz.id] || 0) + 1; qSave();
-      if (first) { const v = inp.value; qRender(); const i2 = $('#qIn'); i2.value = v; i2.focus({ preventScroll: true }); }
-      const i3 = $('#qIn'); i3.classList.remove('bad'); void i3.offsetWidth; i3.classList.add('bad'); $('#qMsg').textContent = '再試試';
-    }
-  }
-  qBody.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'qIn') { e.preventDefault(); qCheck(); } });
-  qBackBtn.addEventListener('click', () => { qView = qView.v === 'puz' && qView.id !== 'final' ? { v: 'stage', i: QD.stages.indexOf(QD.stages.find((x) => x.puzzles.includes(qPuz(qView.id)))) } : { v: 'home' }; qRender(); });
+  qBody.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'qBook') { e.preventDefault(); qShare(); } });
+  qBackBtn.addEventListener('click', () => { qView = { v: 'home' }; qRender(); });
+  setInterval(() => { const c = qBody.querySelector('.qclock'); if (c && !questEl.hidden) c.textContent = `現在時間 ${qNow(true)}`; }, 1000);
   async function openQuest() {
     if (!QD) { try { const r = await fetch(DATA.questFile); if (!r.ok) throw new Error(r.status); QD = await r.json(); } catch (e) { toast('闖關資料載入失敗'); return; } }
+    qDeal();
     QD.stages.forEach((st, i) => { if (qStageDone(st)) qs.stages[i] = true; }); qSave(); markDone();
+    LS.set('parcel-quest-seen', '1'); btnQuest.classList.remove('pulse');
     qView = { v: 'home' }; $('#questTitle').textContent = `🗝️ ${QD.title}`; qRender(); questEl.hidden = false;
   }
   function closeQuest() { questEl.hidden = true; }
-  $('#btnQuest').addEventListener('click', openQuest);
+  btnQuest.addEventListener('click', openQuest);
   $('#qClose').addEventListener('click', closeQuest);
   questEl.addEventListener('click', (e) => { if (e.target.id === 'quest') closeQuest(); });
-  fetch(DATA.questFile, { method: 'HEAD' }).then((r) => { if (r.ok) $('#btnQuest').hidden = false; }).catch(() => {});
+  $('#finaleQuest').addEventListener('click', () => { closeFinale(); openQuest(); });
+  $('#hint').addEventListener('click', () => { $('#hint').classList.add('off'); openQuest(); });
+  if (!LS.get('parcel-quest-seen')) btnQuest.classList.add('pulse');
+  fetch(DATA.questFile, { method: 'HEAD' }).then((r) => { if (r.ok) btnQuest.hidden = false; }).catch(() => {});
 
   /* ---------- 小遊戲：田間配對（只用單位已填報的案） ---------- */
   const gameEl = $('#game'), gGrid = $('#gGrid'), gWin = $('#gWin');
