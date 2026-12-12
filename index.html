@@ -437,7 +437,7 @@ body{
 .qdone .qmapbig{width:150px;margin:0 auto}
 .qclock{margin:8px 0;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .qstaff{width:100%}
-.qredeemed{margin:0;text-align:center;font-weight:800;color:var(--coral)}
+.qredeemed{min-height:48px;display:grid;place-items:center;margin:0;text-align:center;font-weight:800;color:var(--coral)}
 .qnote{margin:4px 0 0;font-size:12px;color:#6b5d55}
 #btnQuest.pulse{animation:qpulse 1.4s ease-in-out infinite;background:#fff3d6}
 @keyframes qpulse{50%{transform:scale(1.1);box-shadow:0 0 0 6px rgba(230,110,60,.25)}}
@@ -2897,9 +2897,8 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     qLog('done', { theme: zones[qs.fixed.theme].short, book });
     qBurst(); qView = { v: 'home' }; qRender();
   }
-  function qRedeem(b) {
-    if (!b.dataset.armed) { b.dataset.armed = String(Date.now()); b.textContent = '再按一次，確認完成兌換'; return; }
-    if (Date.now() - +b.dataset.armed < 500 || qs.redeemedAt || qUsedToday() >= REDEEM_MAX) return;
+  function qRedeem() {
+    if (qs.redeemedAt || qUsedToday() >= REDEEM_MAX) return;
     LS.set('parcel-redeem', JSON.stringify({ d: qToday(), n: qUsedToday() + 1 }));
     qs.redeemedAt = qNow(); qSave(); qLog('redeem', { theme: zones[qs.fixed.theme] ? zones[qs.fixed.theme].short : '' });
     qRender();
@@ -2912,7 +2911,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     else if (a === 'fixed') { if (!qAllDone()) { toast('先解開五個關卡'); return; } qView = { v: 'fixed' }; qRender(); }
     else if (a === 'theme') { qs.fixed.theme = +b.dataset.i; qSave(); qBody.querySelectorAll('[data-act="theme"]').forEach((el) => el.setAttribute('aria-pressed', String(el === b))); }
     else if (a === 'share') qShare();
-    else if (a === 'redeem') qRedeem(b);
+    else if (a === 'redeem') qRedeem();
     else if (a === 'again') qNewRound();
     else if (a === 'pick') {
       const pz = qPuz(qView.id), k = +b.dataset.k;
