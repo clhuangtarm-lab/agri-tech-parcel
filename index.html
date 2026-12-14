@@ -726,7 +726,7 @@ const DATA = {
   ],
   /* 64 案資料（由 PDF 簡報 p.61–64 抽出；每案自帶 model 欄位，格式「種類:變體」） */
   dataFile: 'data/techs_v42_2026-12-12.json',
-  questFile: 'data/quest_v9_2026-12-12.json',
+  questFile: 'data/quest_v10_2026-12-14.json',
   statsUrl: 'https://script.google.com/macros/s/AKfycbxXvWIw_cHRJdwgKMp7pJaD2w--jLje27SD8b71NLIFMa7EMA5p8A0hZYU0nk0RMiOj/exec',   // 統計用 Apps Script 網址（/exec），空白就不送
   /* 寄件單位：key 為資料檔 unit 欄的開頭；n 為簡報 p.60 載明的案數；
      full 為機關全名；county、lat、lon 為場址所在縣市鄉鎮與座標（OpenStreetMap，見 data/units_geo_2026-10-23.json）；
@@ -2876,8 +2876,10 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
         <p class="qfield">${QD.fixed.tech}</p>
         <div class="qans"><input id="qTech" class="qbook" type="text" maxlength="40" autocomplete="off" placeholder="技術名稱" aria-label="技術名稱" value="${qEsc(qs.fixed.tech || '')}"></div>
         <p class="qfield">${QD.fixed.book}</p>
-        <div class="qans"><input id="qBook" class="qbook" type="text" maxlength="40" autocomplete="off" placeholder="書名" aria-label="書名" value="${qEsc(qs.fixed.book || '')}"><button class="btn primary" type="button" data-act="share">送出</button></div>
-        <p class="qmsg" id="qMsg" aria-live="polite"></p>${STATS ? '<p class="qnote">回答以匿名方式記錄，僅供展覽統計。</p>' : ''}`;
+        <div class="qans"><input id="qBook" class="qbook" type="text" maxlength="40" autocomplete="off" placeholder="書名" aria-label="書名" value="${qEsc(qs.fixed.book || '')}"></div>
+        <p class="qfield">${QD.fixed.rating}</p>
+        <div class="qthemes">${QD.fixed.ratings.map((r) => `<button class="qopt" type="button" data-act="rate" data-r="${r}" aria-pressed="${qs.fixed.rating === r}" style="--c:#f2b84b">${r}</button>`).join('')}</div>
+        <p class="qmsg" id="qMsg" aria-live="polite"></p><div class="qrow"><button class="btn primary" type="button" data-act="share">送出</button></div>${STATS ? '<p class="qnote">回答以匿名方式記錄，僅供展覽統計。</p>' : ''}`;
     } else {
       const pz = qPuz(v.id), solved = !!qs.solved[pz.id], wrong = qs.hints[pz.id] || [];
       h = `<span class="qtag">📍 展場找答案</span><p class="qprompt">${pz.prompt}</p>
@@ -2898,8 +2900,9 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     if (qs.fixed.theme === undefined) { msg.textContent = '先選一個主題'; return; }
     if (!tech) { msg.textContent = '寫下一項技術'; return; }
     if (!book) { msg.textContent = '寫下一本書名'; return; }
+    if (!qs.fixed.rating) { msg.textContent = '選一個滿意度'; return; }
     qs.fixed.tech = tech; qs.fixed.book = book; qs.fixedDone = true; qs.doneAt = qNow(); qSave();
-    qLog('done', { theme: zones[qs.fixed.theme].short, tech, book });
+    qLog('done', { theme: zones[qs.fixed.theme].short, tech, book, rating: qs.fixed.rating });
     qBurst(); qView = { v: 'home' }; qRender();
   }
   function qRedeem() {
@@ -2922,6 +2925,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
     else if (a === 'next') { qView = { v: qAllDone() ? 'fixed' : 'home' }; qRender(); }
     else if (a === 'fixed') { if (!qAllDone()) { toast('先解開五個關卡'); return; } qView = { v: 'fixed' }; qRender(); }
     else if (a === 'theme') { qs.fixed.theme = +b.dataset.i; qSave(); qBody.querySelectorAll('[data-act="theme"]').forEach((el) => el.setAttribute('aria-pressed', String(el === b))); }
+    else if (a === 'rate') { qs.fixed.rating = b.dataset.r; qSave(); qBody.querySelectorAll('[data-act="rate"]').forEach((el) => el.setAttribute('aria-pressed', String(el === b))); }
     else if (a === 'share') qShare();
     else if (a === 'redeem') qRedeem();
     else if (a === 'again') qAgain(b);
