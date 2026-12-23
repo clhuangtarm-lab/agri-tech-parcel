@@ -218,6 +218,7 @@ body{
 .zcard .media.multi img{aspect-ratio:4/3;object-fit:cover}
 .zcard .media figcaption{font-size:11px}
 .zcard .media img{cursor:zoom-in}
+.zcard .media a.plink{display:block}.zcard .media .plink img{cursor:pointer}.zcard .media.multi .plink img{aspect-ratio:auto;object-fit:contain}
 .lightbox{position:fixed;inset:0;z-index:45;background:rgba(33,29,29,.82);display:grid;place-items:center;padding:16px;cursor:zoom-out}
 .lightbox figure{margin:0;max-width:min(96vw,1100px);max-height:96vh;display:grid;gap:8px;justify-items:center}
 .lightbox img{max-width:100%;max-height:82vh;border-radius:12px;background:#fff}
@@ -729,7 +730,7 @@ const DATA = {
       { name: '風味與生活', text: '採收後的風味與加工，走進日常。', zone: 4 } ] }
   ],
   /* 64 案資料（由 PDF 簡報 p.61–64 抽出；每案自帶 model 欄位，格式「種類:變體」） */
-  dataFile: 'data/techs_v45_2026-12-23.json',
+  dataFile: 'data/techs_v46_2026-12-23.json',
   questFile: 'data/quest_v11_2026-12-14.json',
   statsUrl: 'https://script.google.com/macros/s/AKfycbxXvWIw_cHRJdwgKMp7pJaD2w--jLje27SD8b71NLIFMa7EMA5p8A0hZYU0nk0RMiOj/exec',   // 統計用 Apps Script 網址（/exec），空白就不送
   /* 寄件單位：key 為資料檔 unit 欄的開頭；n 為簡報 p.60 載明的案數；
@@ -831,7 +832,8 @@ const noMOA = (t) => String(t || '').replace('農業部', '');
 function mediaHTML(t) {
   const m = t.media || {}, ph = m.photos || [], vds = m.videos || [];
   if (!ph.length && !vds.length) return '';
-  const photos = ph.map((p) => `<figure style="margin:0"><img src="${p.file}" alt="${p.alt || t.name}" loading="lazy"><figcaption class="meta" style="margin:4px 0 0">${noMOA(p.credit)}</figcaption></figure>`).join('');
+  const photos = ph.map((p) => { const im = `<img src="${p.file}" alt="${p.alt || t.name}" loading="lazy">`;
+    return `<figure style="margin:0">${p.link ? `<a class="plink" href="${p.link}" target="_blank" rel="noopener" aria-label="另開 PDF：${p.alt || t.name}">${im}</a>` : im}<figcaption class="meta" style="margin:4px 0 0">${noMOA(p.credit)}${p.link ? '　點圖開啟 PDF' : ''}</figcaption></figure>`; }).join('');
   const video = vds.map((vd) => vd.youtubeId ? `<figure class="yt" style="margin:0;grid-column:1 / -1"><button class="ytthumb" type="button" data-yt="${vd.youtubeId}" style="background-image:url(https://i.ytimg.com/vi/${vd.youtubeId}/hqdefault.jpg)" aria-label="播放影片${vd.title ? '：' + vd.title : ''}"><span class="ytplay" aria-hidden="true">▶</span></button><figcaption class="meta" style="margin:4px 0 0">${vd.title ? vd.title + '　' : ''}<a href="https://www.youtube.com/watch?v=${vd.youtubeId}" target="_blank" rel="noopener">在 YouTube 開啟</a>${vd.credit ? '　' + noMOA(vd.credit) : ''}</figcaption></figure>` : vd.url ? `<a class="slot" href="${vd.url}" target="_blank" rel="noopener">${vd.title || vd.url}${vd.credit ? `<small>${noMOA(vd.credit)}</small>` : ''}</a>` : '').join('');
   return `<div class="media ${ph.length > 1 ? 'multi' : ''}">${photos}${video}</div>`;
 }
@@ -2371,6 +2373,7 @@ function run(T, { OrbitControls, CSS2DRenderer, CSS2DObject, RoundedBoxGeometry,
   function closeLightbox() { const l = document.querySelector('.lightbox'); if (l) { l.remove(); return true; } return false; }
   zcard.addEventListener('click', (e) => {
     const im = e.target.closest('.media img');
+    if (im && im.closest('a.plink')) return;
     if (im) {
       closeLightbox();
       const cap = im.closest('figure').querySelector('figcaption');
